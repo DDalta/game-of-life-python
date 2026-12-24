@@ -2,7 +2,7 @@ import pygame
 
 WIDTH = 600
 HEIGHT = 600
-CELL_SIZE = 15
+CELL_SIZE = 25
 G_ROWS = HEIGHT // CELL_SIZE
 G_COLS = WIDTH // CELL_SIZE
 
@@ -37,8 +37,26 @@ def toggle_cell(mouse_position: tuple[int, int]) -> None:
         return
     alive_cells.add(g_pos)
 
+def update_cells() -> None:
+    pass
+
+def get_neighbors(position: tuple[int, int]) -> list[tuple]:
+    neighbors = []
+
+    x, y = position
+    for i in range(-1, 2):
+        dx = x + i
+        if dx > 40 and dx < 0: continue
+        for j in range(-1, 2):
+            dy = y + j
+            if i == 0 and j == 0: continue
+            if dy > 40 and dy < 0: continue
+            neighbors.append((dx, dy))
+    return neighbors
+
 def main():
     running = True
+    paused = False
 
     while running:
         for event in pygame.event.get():
