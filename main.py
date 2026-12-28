@@ -1,4 +1,5 @@
 import pygame
+from presets import get_preset, save_preset
 
 WIDTH = 600
 HEIGHT = 600
@@ -74,10 +75,13 @@ def update_cells(alive_cells: set) -> None:
 def main():
     running = True
     paused = True
-    alive_cells = {(1, 3), (5, 6), (4, 5), (10, 11)}
+    alive_cells: set = {(1, 3), (5, 6), (4, 5), (10, 11)}
     next_tick = UPDATE_INTERVAL
 
     while running:
+
+        pygame.display.set_caption("Paused" if paused else "Playing")
+
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
@@ -96,7 +100,9 @@ def main():
 
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_e:
-                    print(alive_cells)
+                    save_preset(alive_cells)
+                elif event.key == pygame.K_r:
+                    alive_cells = set(get_preset(3))
 
         ticks = pygame.time.get_ticks()
         if ticks > next_tick and not paused:
