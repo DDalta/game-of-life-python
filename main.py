@@ -6,15 +6,15 @@ CELL_SIZE = 10
 G_ROWS = HEIGHT // CELL_SIZE
 G_COLS = WIDTH // CELL_SIZE
 
-UPDATE_INTERVAL = 500
+UPDATE_INTERVAL = 350
 
 pygame.init()
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
 clock = pygame.time.Clock()
 
-alive_cells = {(1, 3), (5, 6), (4, 5), (10, 11)}
 
-def draw_grid() -> None:
+
+def draw_grid(alive_cells: set) -> None:
     for row in range(CELL_SIZE, HEIGHT, CELL_SIZE):
         pygame.draw.line(screen, "dimgrey", (0, row), (WIDTH, row), 1)
 
@@ -28,16 +28,13 @@ def draw_grid() -> None:
         rect = pygame.Rect(x+1, y+1, CELL_SIZE-1, CELL_SIZE-1)
         pygame.draw.rect(screen, "gold",  rect)
 
-def toggle_cell(mouse_position: tuple[int, int]) -> None:
+def get_cell_from_mouse(mouse_position: tuple[int, int], alive_cells: set) -> None:
     x, y = mouse_position
     g_x = x // CELL_SIZE
     g_y = y // CELL_SIZE
     g_pos = (g_x, g_y)
 
-    if g_pos in alive_cells:
-        alive_cells.remove(g_pos)
-        return
-    alive_cells.add(g_pos)
+    return g_pos
 
 def get_neighbors(position: tuple[int, int]) -> list[tuple]:
     neighbors = set()
@@ -53,7 +50,7 @@ def get_neighbors(position: tuple[int, int]) -> list[tuple]:
             neighbors.add((dx, dy))
     return neighbors
 
-def update_cells() -> None:
+def update_cells(alive_cells: set) -> None:
     new_alive_cells = set()
     dead_cells = set()
     
@@ -71,13 +68,13 @@ def update_cells() -> None:
         if len(alive_cells.intersection(neighbors)) == 3:
             new_alive_cells.add(cell)
 
-    alive_cells.clear()
-    alive_cells.update(new_alive_cells)
+    return new_alive_cells
 
 
 def main():
     running = True
-    paused = False
+    paused = True
+    alive_cells = {(1, 3), (5, 6), (4, 5), (10, 11)}
     next_tick = UPDATE_INTERVAL
 
     while running:
@@ -87,19 +84,27 @@ def main():
 
             if event.type == pygame.MOUSEBUTTONDOWN:
                 if event.button == 1:
-                    toggle_cell(event.pos)
+                    g_pos = get_cell_from_mouse(event.pos, alive_cells)
+                    if g_pos in alive_cells:
+                        alive_cells.remove(g_pos)
+                    else:    
+                        alive_cells.add(g_pos)
                 if event.button == 3:
                     paused = not paused
                     next_tick = pygame.time.get_ticks()
                     print(f"Paused: {paused}")
 
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_e:
+                    print(alive_cells)
+
         ticks = pygame.time.get_ticks()
         if ticks > next_tick and not paused:
             next_tick += UPDATE_INTERVAL
-            update_cells()
+            alive_cells = update_cells(alive_cells)
 
         screen.fill("darkslategrey")
-        draw_grid()
+        draw_grid(alive_cells)
 
         pygame.display.flip()
         clock.tick(60)
