@@ -13,6 +13,9 @@ def get_preset(num: int) -> list:
     return positions
 
 def save_preset(positions: set) -> None:
+    if len(positions) < 1: 
+        print("Nothing to save")
+        return
 
     with open(PRESETS_PATH, "r", encoding="utf-8") as file:
         data = json.load(file)

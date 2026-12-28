@@ -7,13 +7,11 @@ CELL_SIZE = 10
 G_ROWS = HEIGHT // CELL_SIZE
 G_COLS = WIDTH // CELL_SIZE
 
-UPDATE_INTERVAL = 350
+UPDATE_INTERVAL = 250
 
 pygame.init()
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
 clock = pygame.time.Clock()
-
-
 
 def draw_grid(alive_cells: set) -> None:
     for row in range(CELL_SIZE, HEIGHT, CELL_SIZE):
@@ -71,12 +69,12 @@ def update_cells(alive_cells: set) -> None:
 
     return new_alive_cells
 
-
 def main():
     running = True
     paused = True
-    alive_cells: set = {(1, 3), (5, 6), (4, 5), (10, 11)}
+    alive_cells: set = set()
     next_tick = UPDATE_INTERVAL
+    selected_save = 0
 
     while running:
 
@@ -99,10 +97,16 @@ def main():
                     print(f"Paused: {paused}")
 
             if event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_e:
+                if event.key == pygame.K_e: # save alive cell positions to file
                     save_preset(alive_cells)
-                elif event.key == pygame.K_r:
-                    alive_cells = set(get_preset(3))
+                elif event.key == pygame.K_r: # load alive cell positions from file
+                    alive_cells = set(get_preset(selected_save))
+                elif event.key == pygame.K_LEFT: # decrement current save selection
+                    selected_save = max(0, selected_save-1)
+                    print(f"{selected_save} selected")
+                elif event.key == pygame.K_RIGHT: # increment current save selection
+                    selected_save = min(selected_save+1, 100)
+                    print(f"{selected_save} selected")
 
         ticks = pygame.time.get_ticks()
         if ticks > next_tick and not paused:
